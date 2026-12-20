@@ -1,0 +1,56 @@
+{
+  "problem_id": "PC-005034",
+  "title": "Exact martingale variance decomposition and non-concentration of forward-time charge observables in U(1)-conserving local random circuits",
+  "result_type": "partial_rigorous_theorem",
+  "solves_full_problem": false,
+  "claim": "Establishes an exact Doob martingale variance and covariance identity (with sharp universal upper bound (2/3)(||c||_2^2 - ||w_0||_2^2) and deterministic Jensen lower bound) for forward-time linear charge observables in arbitrary-graph U(1)-conserving random circuits (including Haar U(1)(+)U(2)(+)U(1) and an explicit 6-gate discrete XXZ/DM ensemble). Derives explicit certified forward-time non-concentration bounds at every depth (no OTOC, no time reversal, no existential depth): Omega(1/(r+1)) for 1D and d-D domain-wall local charge (exceeding the S^z=0 Haar floor up to r = Omega(L^3)), Omega(1/(L*(T-1)^(3/2))) for weighted imbalance I_z on uniform half-filling basis states, Omega(1/(T-1)^(3/2)) for single-site Z on uniform half-filling states, and Omega(1/(L^2*(r+1))) for domain-wall global imbalance I_DW. Also proves an Omega(1/(T*sqrt(r))) residual MSE lower bound against any marginal-matching truncation keeping the final r full layers of a 1D domain wall.",
+  "non_claims": [
+    "Does not prove a classical runtime lower bound or super-quadratic quantum speedup for PC-005034.",
+    "Does not prove classical easiness at inverse-polynomial error o(T^(-1/2)).",
+    "Does not apply to time-independent disordered Hamiltonians such as static random-field XXZ chains."
+  ],
+  "certified_bounds": {
+    "dw_1d_and_dd_var_lower_constant_exact_expr": "1/(96*pi^2)",
+    "dw_1d_and_dd_var_lower_constant_exact_floor": "0.001055428996",
+    "dw_1d_and_dd_var_lower_constant_rational": "1/948",
+    "dw_1d_and_dd_regime": "L >= 4 even, 0 <= r <= L^2/4, d >= 1",
+    "dw_imbalance_var_lower_constant_rational": "1/237",
+    "random_half_filling_Iz_var_lower_constant_exact_expr": "1/(96*sqrt(2))",
+    "random_half_filling_Iz_var_lower_constant_exact_floor": "0.007365695637",
+    "random_half_filling_Iz_var_lower_constant_rational": "1/136",
+    "random_half_filling_Z_var_lower_constant_exact_expr": "1/(48*sqrt(2))",
+    "random_half_filling_Z_var_lower_constant_exact_floor": "0.014731391274",
+    "random_half_filling_Z_var_lower_constant_rational": "1/68",
+    "random_half_filling_regime": "L >= 8 even, 2 <= T <= L/8 + 1, interior m0 in [T-1, L/2-T]",
+    "truncation_residual_mse_constant_exact_expr": "exp(-4)/450",
+    "truncation_residual_mse_constant_exact_floor": "0.000040701419",
+    "truncation_residual_mse_constant_rational": "1/25000",
+    "truncation_residual_regime": "L >= 4T+2 even, 1 <= r <= T/40",
+    "universal_var_upper_bound": "(2/3)*(||c||_2^2 - ||w_0||_2^2), sharp at n=2, M=1, |01>, Z_0 (both equal 1/3)"
+  },
+  "exact_finite_verifications": {
+    "six_gate_ensemble_Q_i_exact": true,
+    "bruteforce_6_to_M_cases": ["n=2,M=1 (6 circuits)", "n=4,M=3 (216 circuits)", "n=4,M=4 DW (1296 circuits)", "n=4,M=4 Neel I_z (1296 circuits)"],
+    "haar_u1_2copy_matrix": "exact 36x36 Fraction matrix, symmetric, idempotent, rank 16, matches D_6 on L=4,M=4 (13/54)",
+    "dw_spectral_L_r_pairs_checked": 104,
+    "ddim_exact_1d_reduction": ["d=2,L=4,n=16", "d=3,L=4,n=64"],
+    "odd_catalan_norm2_exact_r": [1, 2, 3, 4, 5, 6],
+    "half_filling_bruteforce_L": [4, 6, 8, 10]
+  },
+  "prior_issue_check": {
+    "github_repo": "OpenRSI-Foundation/physics-commons",
+    "search_5034_matches": 0,
+    "commons_contributions_matches": 0,
+    "related_issues_checked": ["#3035", "#3693", "#3840", "#2928"]
+  },
+  "citations_checked": [
+    "https://arxiv.org/abs/2511.09124",
+    "https://arxiv.org/abs/2610.32595",
+    "https://arxiv.org/abs/2510.06321",
+    "https://arxiv.org/abs/2409.01706",
+    "https://arxiv.org/abs/2609.37890",
+    "https://arxiv.org/abs/2111.09904"
+  ],
+  "verification_command": "python3 -B verify.py",
+  "files": ["proof.md", "verify.py", "check_output.txt", "candidate.json", "README.md", "log.md"]
+}

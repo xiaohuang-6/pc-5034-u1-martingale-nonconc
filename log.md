@@ -1,0 +1,46 @@
+# Research Log — PC-005034
+
+## 1. Problem Inspection and Duplicate/Literature Check
+- Read PC-005034 problem specification (non-OTOC verifiable quantum simulation ensembles with forward-time or spectral observables, inverse-polynomial additive accuracy, average-case super-quadratic speedup).
+- Checked live issue tracker (`OpenRSI-Foundation/physics-commons`, state all) for `5034` (0 matches), `sampleable` (0 matches), and `quantum simulation super-quadratic` (4 unrelated issues: #3035, #3693, #3840, #2928). Checked local accepted archive and live `commons_contributions.json` for `5034` (0 matches).
+- Inspected the six primary arXiv references directly via their arXiv pages:
+  - `2511.09124` (Babbush et al., 2025) and `2610.32595` (Kammerlander et al., 2026, Secs. 5, 6.4, 6.5): confirmed OTOCs (Sec. 5.1) are the only Stage II quantum simulation ensemble listed.
+  - `2510.06321` (Quek, 2025): average-case output sampling hardness for random geometrically 2-local Hamiltonians, not inverse-polynomial observables.
+  - `2409.01706` (Angrisani et al., 2025, PRL 135:170602): classical estimation of observables for locally scrambling (non-conserving) random circuits.
+  - `2609.37890` (Mele et al., 2026): inverse-polynomial fluctuations of fixed-order OTOCs in non-conserving local random circuits at an existential depth $d_\star$; explicitly notes that its Pauli-right-multiplication argument does not apply unchanged to $U(1)$-symmetric circuits.
+  - `2111.09904` (von Keyserlingk, Pollmann, Rakovszky, 2022): operator backflow in charge-conserving transport.
+- Inspected existing finite-size data in the problem workspace (static 1D random-field XXX chain, $h_i \in [-1,1]$, half-filling, $t=L/2$, $L=10,\dots,20$): confirmed no asymptotic proof or classical lower bound is present, and `mean(I_z(L/2))` shrinks roughly like $0.2/\sqrt{L}$.
+
+## 2. Candidate Directions Tested and Ruled Out
+1. **Worst-to-average-case polynomial extrapolation around a BQP Hamiltonian:** Extrapolating a degree-$d$ trigonometric polynomial from $[\delta, 1]$ to $0$ via Remez/Chebyshev has blowup $\exp(O(d\sqrt{\delta}))$; keeping blowup $\mathrm{poly}(n)$ forces $\delta = O((\log n)^2/d^2)$, reducing to a trivial $o(1)$ perturbation of a worst-case instance. Ruled out.
+2. **BosonSampling $k$-mode vacuum marginal $\Pr(N_S = 0) = \mathrm{perm}(I_n - B^\dagger B)$ ($m=2n$, $k = c\log n$):** Tested numerically on $n=8,\dots,14$, $k=2,3,4$. Observed `corr` of `0.98–0.996` against the classical Gaussian/thermal value $1/\det(I_k + B B^\dagger)$, with residual $O(k/n)$ captured by perturbative cumulant expansion via MacMahon's Master Theorem. Appears classically easy (no super-quadratic speedup). Ruled out.
+3. **Static 1D random-field XXX lower bound:** No known complexity lower bound or rigorous diffusion theorem exists for the static model at $h_i \in [-1,1]$. Kept explicitly outside our claims.
+
+## 3. Core Discovery and Proofs
+- **Time-dependent $U(1)$-conserving local random circuits:** Formulated the exact Doob martingale increment for any linear charge observable $O = \sum_v c_v Z_v$ under any admissible $U(1)$ neutral-block spherical 2-design (including Haar $\mathrm{U}(1)\oplus\mathrm{U}(2)\oplus\mathrm{U}(1)$ and an explicit finite 6-gate XXZ/DM ensemble $\mathcal{D}_6$).
+- Proved **Theorem 1** (exact mean, exact variance/covariance polarization, exact $L^2$-telescoping $\sum (dw_k)^2 = 2(\|c\|_2^2 - \|w_0\|_2^2)$, sharp universal upper bound $\frac{2}{3}(\|c\|_2^2 - \|w_0\|_2^2)$, deterministic Jensen lower bound).
+- Derived **Theorem 2**:
+  - (a) Exact finite-$L$ 1D domain-wall gradient formula $g_{2r}(j_0) = \frac{4}{L}\sum_{k\text{ odd}}\cos^{2r}(k\pi/L)$ via normalized path-graph sine eigenbasis; uniform lower bound $\frac{1}{948(r+1)}$ for $L\ge 4, 0\le r\le L^2/4$; all-$r$ bound exceeding the $S^z=0$ Haar floor up to $r=\Omega(L^3)$.
+  - (b) Exact 1D reduction on open $L^d$ grids for all $d \ge 1$.
+  - (c) Exact DCT-II formula for $\|K_r[2m]-K_r[2m+1]\|_2^2$ and exact interior odd-Catalan identity $C_{2r-1}/4^{2r-1}$; exact 4-spin half-filling expectation giving $\mathbb{E}_z\,\mathrm{Var}_U[I_z] > \frac{1}{136 L (T-1)^{3/2}}$ and $\mathbb{E}_z\,\mathrm{Var}_U[Z_{2m_0}] > \frac{1}{68 (T-1)^{3/2}}$.
+  - (d) Exact domain-wall global imbalance lower bound $\frac{1}{237 L^2 (r+1)}$.
+- Derived **Theorem 3**: Conditional Jensen lower bound $\mathbb{E}_U[(f - \widehat{f}_S)^2] \ge \mathrm{Var}_U(M_S)$ for any marginal-matching truncation at cut $S$, and explicit 1D domain-wall binomial telescoping proof giving $\frac{e^{-4}}{450 T \sqrt{r}} > \frac{1}{25000 T \sqrt{r}}$ for $L \ge 4T+2$, $1 \le r \le T/40$.
+
+## 4. Bugs Caught and Corrected During Verification
+1. **Density-matrix right multiplication in exploratory script:** Caught `u^T` used in place of `u^\dagger` in exploratory causal-cone test (`apply_gate_rho`), fixed and cross-checked with `assert np.allclose(r1, np.outer(p1, p1.conj()))`.
+2. **Normalization factor in Bloch vector:** Clarified $\Sigma_\alpha$ ($\|\mathbf{r}\|_2^2 \le 1$, prefactor $1/3$) vs unnormalized $Z_a - Z_b$ (prefactor $1/12$), and fixed sign of $\Sigma_y = (YX - XY)/2$ to match standard $\sigma_y$.
+3. **Edge cases caught explicitly:**
+   - $L = 2, r \ge 1$ in Lemma 1: $g_{2r}(0) = 0$ because $\cos(\pi/2)=0$; restricted uniform bound to even $L \ge 4$.
+   - $L = 4, T = 2$ in Theorem 2(c): zero interior bonds and last-layer $I_z$ expectation vanishes identically; restricted uniform bound to $L \ge 8, 2 \le T \le L/8 + 1$.
+   - Parity of $j_0 = L/2 - 1$ when $L \equiv 0$ vs $2 \pmod 4$: unified schedule $(P_0, P_1)^r P_0$ so $P_0$ always contains the central bond.
+   - Inequality direction in Lemma 1 Case 2: verified $r > L^2/(2\pi^2) \implies L < \pi\sqrt{2r} \implies 1/(2L) > 1/(2\sqrt{2}\pi\sqrt{r})$.
+   - Inequality range for $1 - u \ge e^{-2u}$: verified on $[0, 2/3]$, covering all $t \ge 9$.
+4. **Bugs in initial `verify.py` draft fixed and verified:**
+   - Divided `sum_r2[k]` and `sum_rz[k]` by $6^k$ (prefix count) rather than $6^M$.
+   - Accumulated per-circuit moments in exact $\mathbb{Q}(\sqrt{2})$ instead of asserting vanishing $\sqrt{2}$-part on individual circuits.
+   - Filtered trace-zero off-diagonal states (digits $4,5$) on non-measured sites in the $36\times 36$ Haar 2-copy readout, recovering exact trace norm $1$ and exact agreement `13/54` with the 6-gate brute-force result on $L=4, M=4$.
+   - Replaced `flint.arb` API mismatches (`arb(a,b)` -> `arb(a)/b`, `.log10()` -> `.log()/arb(10).log()`, integer conversion via verified `arb_floor_int`/`arb_ceil_int`).
+
+## 5. Final Checks
+- Executed `python3 -B verify.py > check_output.txt 2>&1` (exit code `0`, `status: "PASS"`, `all_exact_assertions_passed: true`).
+- Next: audit all files inside the work directory for forbidden paths, identifiers, or walltime values.
