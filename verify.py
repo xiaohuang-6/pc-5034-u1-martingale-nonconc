@@ -1240,14 +1240,33 @@ def verify_thm3_residual_bound():
         ratio = flint.arb(comb(2 * t, t + qp)) / comb(2 * t, t)
         assert ratio >= e_m2
 
-    # 4. Certified constant c1 = e^{-4} / 450 > 1/25000
+    # 4. Certified MSE constant c1 = e^{-4}/450 > 1/25000,
+    #    RMSE constant sqrt(c1) = e^{-2}/(15*sqrt(2)) > 1/157,
+    #    depth-inversion constant c1^2 = e^{-8}/202500 > 1/625000000,
+    #    r=0 bound 1/(192*pi^2) > c1, and reverse-Markov constant c1/8 > 1/200000.
+    pi = flint.arb.pi()
     c1_exact = (-flint.arb(4)).exp() / 450
     assert c1_exact > flint.arb(1) / 25000
+    sqrt_c1_exact = c1_exact.sqrt()
+    assert abs(sqrt_c1_exact - (-flint.arb(2)).exp() / (15 * flint.arb(2).sqrt())) < flint.arb("1e-70")
+    assert sqrt_c1_exact > flint.arb(1) / 157
+    c1_sq_exact = c1_exact * c1_exact
+    assert abs(c1_sq_exact - (-flint.arb(8)).exp() / 202500) < flint.arb("1e-70")
+    assert c1_sq_exact > flint.arb(1) / 625000000
+    r0_const = flint.arb(1) / (flint.arb(192) * pi * pi)
+    assert r0_const > c1_exact
+    rev_markov_const = c1_exact / 8
+    assert rev_markov_const > flint.arb(1) / 200000
 
-    # 5. Check exact Jensen sum >= c1 / (T * sqrt(r)) for (T, r) pairs with 1 <= r <= T//40
-    #    (Using flint.arb on exact binomial terms — fast!)
+    # 5. Check exact Jensen sum >= c1 / (T * sqrt(r)) and RMSE >= sqrt(c1) / (T^{1/2} * r^{1/4})
+    #    for (T, r) pairs with 1 <= r <= T//40 (using flint.arb on exact binomial terms).
     checked = []
     for T, r in ((40, 1), (80, 1), (80, 2), (120, 3), (200, 1), (200, 5)):
+        # Also verify r=0 exclusion condition: T <= (L-2)/4 < L^2/4 at L = 4*T+2 and
+        # 1/(96*pi^2*(T+1)) >= 1/(192*pi^2*T) > c1/T.
+        L_min = 4 * T + 2
+        assert T <= (L_min - 2) // 4 and 4 * T < L_min * L_min
+        assert flint.arb(1) / (flint.arb(96) * pi * pi * (T + 1)) > c1_exact / T
         tot = flint.arb(0)
         for m in range(r, T):
             t = T - m
@@ -1260,18 +1279,66 @@ def verify_thm3_residual_bound():
         val = tot / 6  # (1/12) * 2 (from +-q symmetry)
         lb = c1_exact / (T * flint.arb(r).sqrt())
         assert val > lb, f"T={T}, r={r}: {val} vs {lb}"
+        rmse_val = val.sqrt()
+        rmse_lb = sqrt_c1_exact / (flint.arb(T).sqrt() * flint.arb(r) ** (flint.arb(1) / 4))
+        assert rmse_val > rmse_lb, f"RMSE T={T}, r={r}: {rmse_val} vs {rmse_lb}"
         checked.append({
             "T": T,
             "r": r,
             "exact_jensen_ms_floor": arb_floor_str(val, 12),
             "closed_form_lb_floor": arb_floor_str(lb, 12),
+            "exact_jensen_rmse_floor": arb_floor_str(rmse_val, 12),
+            "closed_form_rmse_lb_floor": arb_floor_str(rmse_lb, 12),
             "ratio_floor": arb_floor_str(val / lb, 4),
         })
+
+    # 6. Check RMSE -> depth exponent inversion r >= min(T/40, c1^2 / (T^2 * eps^4)).
+    #    (a) Coarser RMSE eps = delta * T^{-1/2}: r_req = c1^2 / delta^4 (within 1 <= r <= T/40)
+    delta = flint.arb(1) / 500
+    assert delta < sqrt_c1_exact  # excludes r=0
+    r_req_delta = c1_sq_exact / (delta ** 4)
+    T_delta = 4200  # T/40 = 105 >= ceil(r_req_delta) = 104
+    eps_delta = delta / flint.arb(T_delta).sqrt()
+    r_from_eps = c1_sq_exact / ((flint.arb(T_delta) ** 2) * (eps_delta ** 4))
+    assert abs(r_from_eps - r_req_delta) < flint.arb("1e-60")
+    r_ceil = arb_ceil_int(r_req_delta)
+    assert r_ceil == 104 and 1 <= r_ceil <= T_delta // 40
+    # Verify r = r_ceil - 1 violates MSE <= eps_delta^2, while r = r_ceil clears the bound
+    assert c1_exact / (T_delta * flint.arb(r_ceil - 1).sqrt()) > eps_delta ** 2
+    assert c1_exact / (T_delta * flint.arb(r_ceil).sqrt()) <= eps_delta ** 2
+
+    #    (b) Inverse-polynomial RMSE eps = c * T^{-3/4}: r_req = (c1^2 / c^4) * T
+    c_inv = flint.arb(1) / 50
+    T_inv = 10000
+    eps_inv = c_inv / (flint.arb(T_inv) ** (flint.arb(3) / 4))
+    assert eps_inv < sqrt_c1_exact / flint.arb(T_inv).sqrt()  # excludes r=0
+    r_from_inv = c1_sq_exact / ((flint.arb(T_inv) ** 2) * (eps_inv ** 4))
+    r_lin = (c1_sq_exact / (c_inv ** 4)) * T_inv
+    assert abs(r_from_inv - r_lin) < flint.arb("1e-55")
+    assert flint.arb(1) < r_lin < flint.arb(T_inv) / 40
+
+    #    (c) Constant RMSE eps = delta_const (unscaled by T^{-1/2}): vacuous once T > c1 / delta_const^2
+    delta_const = flint.arb(1) / 100
+    T_const = 100
+    assert flint.arb(T_const) > c1_exact / (delta_const ** 2)
+    assert c1_sq_exact / ((flint.arb(T_const) ** 2) * (delta_const ** 4)) < 1
 
     return {
         "exact_dw_and_g_identities_verified": True,
         "c1_exact_floor": arb_floor_str(c1_exact, 12),
         "c1_rational": "1/25000",
+        "sqrt_c1_exact_floor": arb_floor_str(sqrt_c1_exact, 12),
+        "sqrt_c1_rational": "1/157",
+        "c1_sq_exact_floor": arb_floor_str(c1_sq_exact, 18),
+        "c1_sq_rational": "1/625000000",
+        "r0_const_floor": arb_floor_str(r0_const, 12),
+        "reverse_markov_const_floor": arb_floor_str(rev_markov_const, 12),
+        "rmse_inversion_checks": {
+            "coarser_delta_1_over_500_T_4200_r_min": r_ceil,
+            "coarser_delta_1_over_500_r_req_floor": arb_floor_str(r_req_delta, 6),
+            "inv_poly_c_1_over_50_T_10000_r_req_floor": arb_floor_str(r_lin, 6),
+            "const_delta_1_over_100_T_100_vacuous": True,
+        },
         "sample_TR_checks": checked,
     }
 
@@ -1300,6 +1367,8 @@ def main():
         "c_iz_lower_bound": out["theorem_2c_random_half_filling"]["c_iz_rational"],
         "c_z_lower_bound": out["theorem_2c_random_half_filling"]["c_z_rational"],
         "c1_residual_lower_bound": out["theorem_3_residual_bound"]["c1_rational"],
+        "sqrt_c1_rmse_lower_bound": out["theorem_3_residual_bound"]["sqrt_c1_rational"],
+        "c1_sq_depth_lower_bound": out["theorem_3_residual_bound"]["c1_sq_rational"],
         "haar_2copy_rank": out["haar_2copy_matrix"]["matrix_rank"],
         "all_exact_assertions_passed": True,
     }, sort_keys=True))

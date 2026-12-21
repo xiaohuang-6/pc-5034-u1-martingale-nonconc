@@ -3,10 +3,11 @@
   "title": "Exact martingale variance decomposition and non-concentration of forward-time charge observables in U(1)-conserving local random circuits",
   "result_type": "partial_rigorous_theorem",
   "solves_full_problem": false,
-  "claim": "Establishes an exact Doob martingale variance and covariance identity (with sharp universal upper bound (2/3)(||c||_2^2 - ||w_0||_2^2) and deterministic Jensen lower bound) for forward-time linear charge observables in arbitrary-graph U(1)-conserving random circuits (including Haar U(1)(+)U(2)(+)U(1) and an explicit 6-gate discrete XXZ/DM ensemble). Derives explicit certified forward-time non-concentration bounds at every depth (no OTOC, no time reversal, no existential depth): Omega(1/(r+1)) for 1D and d-D domain-wall local charge (exceeding the S^z=0 Haar floor up to r = Omega(L^3)), Omega(1/(L*(T-1)^(3/2))) for weighted imbalance I_z on uniform half-filling basis states, Omega(1/(T-1)^(3/2)) for single-site Z on uniform half-filling states, and Omega(1/(L^2*(r+1))) for domain-wall global imbalance I_DW. Also proves an Omega(1/(T*sqrt(r))) residual MSE lower bound against any marginal-matching truncation keeping the final r full layers of a 1D domain wall.",
+  "claim": "Establishes an exact Doob martingale variance and covariance identity (with sharp universal upper bound (2/3)(||c||_2^2 - ||w_0||_2^2) and deterministic Jensen lower bound) for forward-time linear charge observables in arbitrary-graph U(1)-conserving random circuits (including Haar U(1)(+)U(2)(+)U(1) and an explicit 6-gate discrete XXZ/DM ensemble). Derives explicit certified forward-time non-concentration bounds at every depth (no OTOC, no time reversal, no existential depth): Omega(1/(r+1)) for 1D and d-D domain-wall local charge (exceeding the S^z=0 Haar floor up to r = Omega(L^3)), Omega(1/(L*(T-1)^(3/2))) for weighted imbalance I_z on uniform half-filling basis states, Omega(1/(T-1)^(3/2)) for single-site Z on uniform half-filling states, and Omega(1/(L^2*(r+1))) for domain-wall global imbalance I_DW. Also proves a residual MSE >= (exp(-4)/450)/(T*sqrt(r)) > 1/(25000*T*sqrt(r)) and ensemble RMSE >= (exp(-2)/(15*sqrt(2)))/(T^(1/2)*r^(1/4)) > 1/(157*T^(1/2)*r^(1/4)) lower bound against any marginal-matching truncation keeping the final r full layers (1 <= r <= T/40) of a 1D domain wall (L >= 4T+2), forcing r >= min(T/40, c1^2/(T^2*eps^4)) for ensemble RMSE <= eps (all r >= 1, and r = 0 when eps < sqrt(c1)*T^(-1/2)): r = Omega(T) for eps = O(T^(-3/4)), and r >= c1^2*delta^(-4) = Omega(delta^(-4)) within 1 <= r <= T/40 for eps = delta*T^(-1/2).",
   "non_claims": [
     "Does not prove a classical runtime lower bound or super-quadratic quantum speedup for PC-005034.",
-    "Does not prove classical easiness at inverse-polynomial error o(T^(-1/2)).",
+    "Does not prove classical easiness at inverse-polynomial error o(T^(-1/2)) or a matching upper bound on truncation depth.",
+    "Does not establish a circuit-specific fixed (T-independent) failure probability on typical instances (Theorem 3 bounds ensemble RMSE; reverse Markov yields only Omega(1/(T*sqrt(r))) failure probability).",
     "Does not apply to time-independent disordered Hamiltonians such as static random-field XXZ chains."
   ],
   "certified_bounds": {
@@ -25,6 +26,12 @@
     "truncation_residual_mse_constant_exact_expr": "exp(-4)/450",
     "truncation_residual_mse_constant_exact_floor": "0.000040701419",
     "truncation_residual_mse_constant_rational": "1/25000",
+    "truncation_residual_rmse_constant_exact_expr": "exp(-2)/(15*sqrt(2))",
+    "truncation_residual_rmse_constant_exact_floor": "0.006379766434",
+    "truncation_residual_rmse_constant_rational": "1/157",
+    "truncation_residual_c1_sq_exact_expr": "exp(-8)/202500",
+    "truncation_residual_c1_sq_exact_floor": "1.656605569E-9",
+    "truncation_residual_c1_sq_rational": "1/625000000",
     "truncation_residual_regime": "L >= 4T+2 even, 1 <= r <= T/40",
     "universal_var_upper_bound": "(2/3)*(||c||_2^2 - ||w_0||_2^2), sharp at n=2, M=1, |01>, Z_0 (both equal 1/3)"
   },

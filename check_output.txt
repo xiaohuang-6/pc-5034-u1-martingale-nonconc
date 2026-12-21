@@ -185,51 +185,75 @@
   "theorem_3_residual_bound": {
     "c1_exact_floor": "0.000040701419",
     "c1_rational": "1/25000",
+    "c1_sq_exact_floor": "1.656605569E-9",
+    "c1_sq_rational": "1/625000000",
     "exact_dw_and_g_identities_verified": true,
+    "r0_const_floor": "0.000527714498",
+    "reverse_markov_const_floor": "0.000005087677",
+    "rmse_inversion_checks": {
+      "coarser_delta_1_over_500_T_4200_r_min": 104,
+      "coarser_delta_1_over_500_r_req_floor": "103.537848",
+      "const_delta_1_over_100_T_100_vacuous": true,
+      "inv_poly_c_1_over_50_T_10000_r_req_floor": "103.537848"
+    },
     "sample_TR_checks": [
       {
         "T": 40,
         "closed_form_lb_floor": "0.000001017535",
+        "closed_form_rmse_lb_floor": "0.001008729643",
         "exact_jensen_ms_floor": "0.000639466432",
+        "exact_jensen_rmse_floor": "0.025287673524",
         "r": 1,
         "ratio_floor": "628.4463"
       },
       {
         "T": 80,
         "closed_form_lb_floor": "5.08767E-7",
+        "closed_form_rmse_lb_floor": "0.000713279571",
         "exact_jensen_ms_floor": "0.000340368090",
+        "exact_jensen_rmse_floor": "0.018449067468",
         "r": 1,
         "ratio_floor": "669.0048"
       },
       {
         "T": 80,
         "closed_form_lb_floor": "3.59753E-7",
+        "closed_form_rmse_lb_floor": "0.000599794234",
         "exact_jensen_ms_floor": "0.000177171281",
+        "exact_jensen_rmse_floor": "0.013310570293",
         "r": 2,
         "ratio_floor": "492.4801"
       },
       {
         "T": 120,
         "closed_form_lb_floor": "1.95824E-7",
+        "closed_form_rmse_lb_floor": "0.000442520956",
         "exact_jensen_ms_floor": "0.000089437731",
+        "exact_jensen_rmse_floor": "0.009457152397",
         "r": 3,
         "ratio_floor": "456.7232"
       },
       {
         "T": 200,
         "closed_form_lb_floor": "2.03507E-7",
+        "closed_form_rmse_lb_floor": "0.000451117610",
         "exact_jensen_ms_floor": "0.000143351609",
+        "exact_jensen_rmse_floor": "0.011972953236",
         "r": 1,
         "ratio_floor": "704.4059"
       },
       {
         "T": 200,
         "closed_form_lb_floor": "9.1011E-8",
+        "closed_form_rmse_lb_floor": "0.000301680528",
         "exact_jensen_ms_floor": "0.000039240528",
+        "exact_jensen_rmse_floor": "0.006264226077",
         "r": 5,
         "ratio_floor": "431.1618"
       }
-    ]
+    ],
+    "sqrt_c1_exact_floor": "0.006379766434",
+    "sqrt_c1_rational": "1/157"
   },
   "theorems_1_and_3_bruteforce": {
     "n2_M1_sharp": {
@@ -293,4 +317,4 @@
     }
   }
 }
-SUMMARY {"all_exact_assertions_passed": true, "c0_dw_exact_floor": "0.001055428996", "c0_dw_lower_bound": "1/948", "c1_residual_lower_bound": "1/25000", "c_iz_lower_bound": "1/136", "c_z_lower_bound": "1/68", "haar_2copy_rank": 16, "problem": "PC-005034", "status": "PASS"}
+SUMMARY {"all_exact_assertions_passed": true, "c0_dw_exact_floor": "0.001055428996", "c0_dw_lower_bound": "1/948", "c1_residual_lower_bound": "1/25000", "c1_sq_depth_lower_bound": "1/625000000", "c_iz_lower_bound": "1/136", "c_z_lower_bound": "1/68", "haar_2copy_rank": 16, "problem": "PC-005034", "sqrt_c1_rmse_lower_bound": "1/157", "status": "PASS"}
