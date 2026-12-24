@@ -5,7 +5,7 @@ Verifies:
      (exact scaled Gaussian-integer arithmetic).
   2. Theorem 1 (exact Doob martingale variance identity, covariance polarization,
      L^2 telescoping identity, sharp universal upper bound, Jensen lower bound)
-     by brute-force enumeration over all 6^M circuits on n=2 (M=1) and n=4 (M=3, 5).
+     by brute-force enumeration over all 6^M circuits on n=2 (M=1) and n=4 (M=3, 4, 4).
   3. Exact rational 36x36 Haar U(1)(+)U(2)(+)U(1) 2-copy transfer matrix M
      (projector, symmetry, rank 16, conservation laws, exact L=4 and L=6
      variance checks against Theorem 1 and the S^z=0 Haar floor 1/(C(L,L/2)+1)).
@@ -19,7 +19,7 @@ Verifies:
   6. Theorem 2(c): exact odd-Catalan identity ||K_r[2m]-K_r[2m+1]||_2^2 =
      C_{2r-1}/4^{2r-1}, exact finite-L DCT-II formula, exact half-filling
      4-spin expectation checked by brute-force enumeration over all C(L,L/2)
-     states (L=6,8,10), and certified lower bounds for I_z and Z_i.
+     states (L=4,6,8,10), and certified lower bounds for I_z and Z_i.
   7. Theorem 2(d): exact domain-wall global imbalance I_DW lower bound checked
      against exact L=6 2-copy transfer matrix.
   8. Theorem 3: exact marginal-matching residual truncation lower bound checked
@@ -935,7 +935,7 @@ def verify_thm2a_dw_spectral():
 
     return {
         "checked_L_r_pairs": checked_pairs,
-        "max_spectral_err_ceil": arb_ceil_str(max_abs_err, 60) if max_abs_err > 0 else "0",
+        "max_spectral_err_ceil": arb_ceil_str(max_abs_err.upper() if hasattr(max_abs_err, "upper") else max_abs_err, 60) if not (max_abs_err.upper() <= 0) else "0",
         "c0_exact_floor": arb_floor_str(c0_exact, 12),
         "c0_rational": "1/948",
         "c0_case1_floor": arb_floor_str(c0_case1, 12),
